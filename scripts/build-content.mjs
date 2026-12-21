@@ -137,18 +137,18 @@ ${css.trimEnd()}
   <h2>Experience</h2>
 ${experience.filter((job) => !job.sideProject).map(entry).join('\n')}
   <h2>Earlier Experience</h2>
-  <div style="display:grid; gap:9px; margin-bottom:18px;">
+  <div class="rz-rows" style="display:grid; gap:9px; margin-bottom:18px;">
 ${earlier.map((e) => row(`${e.name}, ${e.role} (${e.years}).`, e.body)).join('\n')}
   </div>
   <h2>Projects</h2>
-  <div style="display:grid; gap:9px; margin-bottom:18px;">
+  <div class="rz-rows" style="display:grid; gap:9px; margin-bottom:18px;">
 ${[
   ...projects.map((p) => row(`${p.name} (${p.href.replace(/^https?:\/\//, '')}).`, p.description)),
   ...experience.filter((job) => job.sideProject).map((job) => row(`${job.org} (${job.period}).`, job.bullets.join(' '))),
 ].join('\n')}
   </div>
   <h2>Skills</h2>
-  <div style="display:grid; gap:6px; margin-bottom:18px;">
+  <div class="rz-rows" style="display:grid; gap:6px; margin-bottom:18px;">
 ${skills
   .map(
     (s) =>
