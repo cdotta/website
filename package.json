@@ -14,6 +14,7 @@
     "resume": "node scripts/build-content.mjs && ./resume/generate.sh",
     "predeploy": "npm run resume",
     "deploy": "fly deploy",
+    "test": "node --test src/surfaces.test.ts",
     "astro": "astro"
   },
   "dependencies": {
