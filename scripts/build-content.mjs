@@ -94,7 +94,7 @@ if (buildResume) {
   const entry = (job) => `
   <div class="rz-entry">
     <div class="rz-role" style="display:flex; justify-content:space-between; align-items:baseline; gap:16px;">
-      <span style="font-family:${serif}; font-style:italic; font-weight:600; font-size:15pt; color:#312B3A;">${plain(job.org)}${job.meta ? ` <span style="font-size:10pt; color:#6E6574;">(${plain(job.meta)})</span>` : ''}, ${plain(job.role)}</span>
+      <span style="font-family:${serif}; font-style:italic; font-weight:600; font-size:15pt; color:#312B3A;">${plain(job.org)}${job.meta ? ` <span style="font-size:10pt; color:#6E6574;">(${plain(job.meta)})</span>` : ''}, <span style="display:inline-block;">${plain(job.role)}</span></span>
       <span style="font-family:${mono}; font-size:8.5pt; color:#A8A2AE; white-space:nowrap;">${enDash(job.period)}</span>
     </div>
     <div style="display:grid; gap:5px; margin-top:7px;">
