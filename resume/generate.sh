@@ -42,4 +42,9 @@ echo "Rendering résumé with: $BROWSER"
   --run-all-compositor-stages-before-draw --virtual-time-budget=6000 \
   --print-to-pdf="$OUT" "file://$SRC"
 
-echo "Wrote $OUT"
+PAGES="$(node -e "process.stdout.write(String((require('fs').readFileSync(process.argv[1],'latin1').match(/\/Type\s*\/Page\b(?!s)/g)??[]).length))" "$OUT")"
+echo "Wrote $OUT ($PAGES pages)"
+if [ "$PAGES" -gt 2 ]; then
+  echo "The résumé runs to $PAGES pages; it must fit on two." >&2
+  exit 1
+fi
