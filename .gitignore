@@ -33,7 +33,8 @@ public/*.pdf
 
 # generated from content/site.ts by scripts/build-content.mjs
 public/llms.txt
-resume/resume-print.html
+resume/print/
+resume/pdf/
 
 # deploy config — carries your Fly app name
 fly.toml

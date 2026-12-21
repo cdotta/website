@@ -69,6 +69,13 @@ export const skills = [
 
 // `bullets` may contain <em> markup to emphasise metrics in the accent ink color.
 // The résumé strips it.
+//
+// Where an item appears: a job, a bullet or a project can carry `only` or `hide`,
+// each a list of surfaces: 'web' (homepage, /retro, llms.txt) or a key of
+// resume.variants. An untagged item shows everywhere. A bullet that needs a tag is
+// an object, `{ text, only?, hide?, resume? }`.
+// How it reads in print: `resume` on a bullet or a project is the wording every
+// résumé PDF prints in place of `text` or `description`. The site never reads it.
 export const experience = [
   {
     period: 'Mar 2021 — Present',
@@ -80,6 +87,10 @@ export const experience = [
       'Led a 4-engineer team on the double-entry ledger behind every payout, <em>40k transactions a day</em>. Set technical direction and mentored two engineers into senior roles.',
       'Rebuilt settlement reconciliation as an idempotent event consumer, which took the monthly manual-correction count from 90 to under 5.',
       'Ran a zero-downtime Postgres 12 to 16 migration (logical replication, dual-read, gradual cutover) across four services.',
+      {
+        text: 'Wrote the runbook for payout incidents and ran the on-call rotation for the ledger team.',
+        only: ['payments'],
+      },
     ],
   },
   {
@@ -128,6 +139,7 @@ export const projects = [
     stack: 'Go · PostgreSQL',
     href: 'https://github.com/your-handle/pgqueue',
     linkLabel: 'GitHub',
+    resume: 'A PostgreSQL job queue built on SKIP LOCKED, with no separate broker. Go library and CLI.',
   },
   {
     name: 'Tideline',
@@ -136,6 +148,7 @@ export const projects = [
     stack: 'Go · SQLite · Astro',
     href: 'https://example.com/tideline',
     linkLabel: 'Visit',
+    hide: ['payments'],
   },
 ];
 
@@ -160,12 +173,24 @@ export const education = [
   { title: 'BSc Computer Science', org: 'University of Coimbra', year: '2015' },
 ];
 
-// The résumé PDF. Its own summary and title — the print register is deliberately
-// terser than the homepage — but every fact below it comes from the data above.
+// One PDF per entry. The first is the default: it is written to site.resumePdf and is
+// the only one the site links to. The rest are served unlisted at /resume/<key>.
+// Each has its own title and summary; every fact below them comes from the data above.
 export const resume = {
-  title: 'Senior Backend Engineer — Payments & Distributed Systems',
-  summary:
-    'Backend engineer, nine years in Go and PostgreSQL. Most recently Staff Engineer on the ledger at a Series B payments company, where a double-counted event is somebody being paid twice. Owns the whole thing: schema design, the zero-downtime migrations, the alerting, the on-call pager.',
+  variants: {
+    backend: {
+      title: 'Senior Backend Engineer — Payments & Distributed Systems',
+      summary:
+        'Backend engineer, nine years in Go and PostgreSQL. Most recently Staff Engineer on the ledger at a Series B payments company, where a double-counted event is somebody being paid twice. Owns the whole thing: schema design, the zero-downtime migrations, the alerting, the on-call pager.',
+    },
+    payments: {
+      title: 'Senior Backend Engineer | Payments Infrastructure',
+      summary:
+        'Backend engineer, nine years in Go and PostgreSQL, most recently on the double-entry ledger behind 40k transactions a day at a Series B payments company.',
+      // Optional: skill row labels in print order. A row left out is not printed.
+      skills: ['Backend', 'Languages'],
+    },
+  },
 };
 
 // public/llms.txt — what crawling agents read. `highlights` is an editorial

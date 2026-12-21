@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Regenerate the downloadable résumé PDF from resume/resume-print.html.
+# Regenerate the downloadable résumé PDFs from resume/print/<key>.html.
 #
-# Renders the print-optimized HTML to a real 2-page Letter PDF using a headless
-# Chromium browser, then writes it to public/ where the site serves it.
+# Renders each résumé variant's print HTML to a Letter PDF using a headless
+# Chromium browser. The default variant (first key of resume.variants) goes to
+# public/ where the site serves it; every other one goes to resume/pdf/<key>.pdf.
+# Fails when any PDF runs past two pages, after printing them all.
 #
-# Usage:  ./resume/generate.sh
-# Edit the résumé content in resume/resume-print.html, then re-run this.
+# Usage:  npm run resume   (rebuilds the print HTML from content/site.ts first)
 
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC="$HERE/resume-print.html"
 # Output path comes from `site.resumePdf` so it follows the name in content/.
-PDF_PATH="$(node --input-type=module -e \
-  "import { site } from '$HERE/../content/site.ts'; process.stdout.write(site.resumePdf)")"
-OUT="$HERE/../public${PDF_PATH}"
+CONF="$(node --input-type=module -e \
+  "import { site, resume } from '$HERE/../content/site.ts'; process.stdout.write(Object.keys(resume.variants)[0] + ' ' + site.resumePdf)")"
+read -r DEFAULT PDF_PATH <<< "$CONF"
 
 # Find a Chromium-based browser that supports --print-to-pdf.
 CANDIDATES=(
@@ -37,14 +37,22 @@ if [ -z "$BROWSER" ]; then
 fi
 
 echo "Rendering résumé with: $BROWSER"
-"$BROWSER" \
-  --headless --disable-gpu --no-pdf-header-footer \
-  --run-all-compositor-stages-before-draw --virtual-time-budget=6000 \
-  --print-to-pdf="$OUT" "file://$SRC"
+mkdir -p "$HERE/pdf"
+rm -f "$HERE"/pdf/*.pdf
+FAILED=""
+for SRC in "$HERE"/print/*.html; do
+  KEY="$(basename "$SRC" .html)"
+  if [ "$KEY" = "$DEFAULT" ]; then OUT="$HERE/../public${PDF_PATH}"; else OUT="$HERE/pdf/$KEY.pdf"; fi
+  "$BROWSER" \
+    --headless --disable-gpu --no-pdf-header-footer \
+    --run-all-compositor-stages-before-draw --virtual-time-budget=6000 \
+    --print-to-pdf="$OUT" "file://$SRC"
+  PAGES="$(node -e "process.stdout.write(String((require('fs').readFileSync(process.argv[1],'latin1').match(/\/Type\s*\/Page\b(?!s)/g)??[]).length))" "$OUT")"
+  echo "Wrote $OUT ($KEY, $PAGES pages)"
+  if [ "$PAGES" -gt 2 ]; then FAILED="$FAILED $KEY ($PAGES pages)"; fi
+done
 
-PAGES="$(node -e "process.stdout.write(String((require('fs').readFileSync(process.argv[1],'latin1').match(/\/Type\s*\/Page\b(?!s)/g)??[]).length))" "$OUT")"
-echo "Wrote $OUT ($PAGES pages)"
-if [ "$PAGES" -gt 2 ]; then
-  echo "The résumé runs to $PAGES pages; it must fit on two." >&2
+if [ -n "$FAILED" ]; then
+  echo "Over two pages:$FAILED" >&2
   exit 1
 fi
