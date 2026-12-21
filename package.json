@@ -12,6 +12,7 @@
     "prebuild": "node scripts/build-content.mjs",
     "preview": "astro preview",
     "resume": "node scripts/build-content.mjs && ./resume/generate.sh",
+    "predeploy": "npm run resume",
     "deploy": "fly deploy",
     "astro": "astro"
   },
