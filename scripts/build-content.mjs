@@ -134,15 +134,6 @@ ${css.trimEnd()}
   <p style="font-size:10pt; line-height:1.5; color:#3a3442; margin:0 0 18px;">
     ${plain(resume.summary)}
   </p>
-  <h2>Skills</h2>
-  <div style="display:grid; gap:6px; margin-bottom:18px;">
-${skills
-  .map(
-    (s) =>
-      `    <div style="display:grid; grid-template-columns:120px 1fr; gap:16px; font-size:9.5pt; line-height:1.45; color:#3a3442;"><span style="font-weight:600; color:#312B3A;">${plain(s.label)}</span><span>${plain(s.items.join(', '))}</span></div>`
-  )
-  .join('\n')}
-  </div>
   <h2>Experience</h2>
 ${experience.filter((job) => !job.sideProject).map(entry).join('\n')}
   <h2>Earlier Experience</h2>
@@ -155,6 +146,15 @@ ${[
   ...projects.map((p) => row(`${p.name} (${p.href.replace(/^https?:\/\//, '')}).`, p.description)),
   ...experience.filter((job) => job.sideProject).map((job) => row(`${job.org} (${job.period}).`, job.bullets.join(' '))),
 ].join('\n')}
+  </div>
+  <h2>Skills</h2>
+  <div style="display:grid; gap:6px; margin-bottom:18px;">
+${skills
+  .map(
+    (s) =>
+      `    <div style="display:grid; grid-template-columns:120px 1fr; gap:16px; font-size:9.5pt; line-height:1.45; color:#3a3442;"><span style="font-weight:600; color:#312B3A;">${plain(s.label)}</span><span>${plain(s.items.join(', '))}</span></div>`
+  )
+  .join('\n')}
   </div>
   <h2>Education</h2>
   <div style="font-size:9.5pt; line-height:1.45; color:#3a3442;">
