@@ -15,5 +15,6 @@ npm-debug.log*
 Dockerfile
 .dockerignore
 fly.toml
-resume
+resume/*
+!resume/pdf
 README.md
