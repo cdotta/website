@@ -28,9 +28,9 @@ Everything else is generated from `content/site.ts` by
 `scripts/build-content.mjs`, which runs automatically before `dev` and `build`:
 
 - `public/llms.txt` — the summary crawling agents read
-- `resume/resume-print.html` — print source for the PDF
+- `resume/print/<key>.html` — print source for each résumé variant's PDF
 
-Don't edit those two by hand; they get overwritten. Layout and styling live in
+Don't edit those by hand; they get overwritten. Layout and styling live in
 `src/layouts/Layout.astro`, `src/styles/cv.css`, and `resume/resume.css`.
 
 `/retro` is a hidden, `noindex` experiment — the same content as a
@@ -39,18 +39,42 @@ anywhere.
 
 ## The downloadable résumé (PDF)
 
-The "download résumé" buttons link to a real, print-optimized 2-page PDF, not a
-print dialog. After changing `content/site.ts`:
+The "download résumé" buttons link to a real, print-optimized PDF of at most two
+pages, not a print dialog. After changing `content/site.ts`:
 
 ```sh
-npm run resume    # regenerates resume-print.html, then the PDF
+npm run resume    # regenerates resume/print/, then every PDF
 ```
 
 It renders with a headless Chromium browser (Chrome / Brave / Edge / Chromium)
-via `--print-to-pdf`, and writes to the path set in `site.resumePdf`.
+via `--print-to-pdf`. It needs the network: the print HTML loads its fonts from
+Google Fonts.
 
-**Check the page count after any wording change.** The layout is tuned to land
-on exactly two pages; a longer bullet can spill it to three.
+### Variants
+
+`resume.variants` holds one entry per PDF, each with its own `title`, `summary`
+and, optionally, `skills`: the skill row labels in print order (a row left out
+is not printed). The first entry is the default: it is written to the path set
+in `site.resumePdf` and is the only one the site links to. Every other one is
+written to `resume/pdf/<key>.pdf` and served at `/resume/<key>`, unlisted and
+with `X-Robots-Tag: noindex`. `/resume` redirects to the default PDF.
+
+Unlisted is not private: anyone who guesses the key gets the PDF.
+
+Tags decide where an item appears. A job, a bullet or a project can carry
+`only` or `hide`, a list of surfaces: `'web'` (homepage, `/retro`, `llms.txt`)
+or a variant key. An untagged item shows everywhere. A bullet that needs a tag
+is an object: `{ text, only?, hide?, resume? }`.
+
+Print wording: `resume` on a bullet or a project is what every PDF prints in
+place of `text` or `description`. The site never reads it.
+
+`earlier` and `education` take neither, so employment history and education
+are the same in every PDF. A typo in a tag, a variant named `web` or an
+unknown skill label fails the build.
+
+**`npm run resume` fails if any PDF runs past two pages.** It prints every
+variant first, so one run names every one that overflows.
 
 ## Deploy to Fly
 
@@ -64,7 +88,15 @@ fly launch --no-deploy         # keep the existing fly.toml + Dockerfile
 npm run deploy
 ```
 
-After that, `npm run deploy` is all you need. For a custom domain:
+After that, `npm run deploy` is all you need. It runs `npm run resume` first, so
+the PDFs it ships always match the content. Variant PDFs are bundled into the
+server, so after a deploy check each one from outside:
+
+```sh
+curl -sI https://your-domain.com/resume/<key>   # expect 200 and x-robots-tag: noindex
+```
+
+For a custom domain:
 
 ```sh
 fly certs add your-domain.com
